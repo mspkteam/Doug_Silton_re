@@ -12,7 +12,7 @@ export async function sendEnquiryEmail(e: EnquiryMail): Promise<boolean> {
       method: 'POST',
       headers: {Authorization: `Bearer ${key}`, 'Content-Type': 'application/json'},
       body: JSON.stringify({
-        from: process.env.ENQUIRY_EMAIL_FROM || 'DougSilton.com <onboarding@resend.dev>',
+        from: process.env.ENQUIRY_EMAIL_FROM || 'DougSilton.com <bookings@dougsilton.com>',
         to: [process.env.ENQUIRY_EMAIL_TO || 'dougsilton@gmail.com'],
         reply_to: e.email,
         subject: `Booking enquiry: ${e.serviceType} - ${e.name}`.replace(/\s+/g, ' ').slice(0, 200),
