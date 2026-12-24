@@ -295,3 +295,11 @@ body.site-light .protected-post-form.ds-locked .form {
     font-size: 20px !important;
   }
 }
+
+/* Home "About" panel on phones: the background word fits the screen instead of running off it */
+@media (max-width: 767px) {
+  body .banner-wrapper .banner-about .bg-word {
+    left: 15px;
+    font-size: 28vw;
+  }
+}

@@ -47,3 +47,4 @@
 | 2026-12-14 | hCaptcha is off until `NEXT_PUBLIC_HCAPTCHA_SITE_KEY` and `HCAPTCHA_SECRET` are set in Vercel (then redeploy) | Needs the owner's hCaptcha account |
 | 2026-12-24 | Booking enquiries are emailed to DougSilton@gmail.com through Resend (`RESEND_API_KEY`; optional `ENQUIRY_EMAIL_TO` / `ENQUIRY_EMAIL_FROM`); still saved to Neon first, and an email failure never loses the enquiry | Owner request |
 | 2026-12-24 | Enquiry emails are sent from `bookings@dougsilton.com` (Resend DNS records already on the domain); the resend.dev test sender answered 403 | Resend testing restriction |
+| 2026-12-24 | Home About panel opens at full height on phones/tablets (original scrolled inside a box and cut the photo); Countries Traveled updated from the client's list (visit counts kept) | Client request |

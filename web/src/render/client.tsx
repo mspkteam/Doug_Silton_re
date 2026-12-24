@@ -65,8 +65,14 @@ export function BannerSlider({node, paths}: {node: Node; paths: Record<string, s
       if (!wrap || !banner) return
       const space = document.querySelector<HTMLElement>('.header-space:not(.hide)')?.offsetHeight ?? 0
       const coef = wrap.classList.contains('external-indent') && !wrap.classList.contains('with-carousel-nav') ? 70 : 0
-      const h = window.innerHeight - space - coef
+      let h = window.innerHeight - space - coef
       const set = (sel: string, v: number, root: ParentNode = wrap) => root.querySelectorAll<HTMLElement>(sel).forEach((e) => (e.style.height = `${v}px`))
+      // phones/tablets: an open About panel gets its full height (it used to scroll inside a box that cut off the photo)
+      const aboutCell = wrap.querySelector<HTMLElement>('.banner-about.active .cell')
+      if (aboutCell && window.innerWidth <= 1024) {
+        aboutCell.style.height = 'auto'
+        h = Math.max(h, aboutCell.offsetHeight + 40)
+      }
       banner.style.height = `${h}px`
       set('.cell', h, banner)
       set('.banner-categories .item', h)
@@ -78,7 +84,7 @@ export function BannerSlider({node, paths}: {node: Node; paths: Record<string, s
     fit()
     window.addEventListener('resize', fit)
     return () => window.removeEventListener('resize', fit)
-  }, [])
+  }, [panel])
   const dots = (node.dotsPosition as string) || 'right-bottom'
   const pos = dots === 'right' ? 'right-bottom' : dots
   return (
