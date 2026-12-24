@@ -2,8 +2,10 @@
 import {createHash} from 'node:crypto'
 import {and, count, eq, gt} from 'drizzle-orm'
 import {headers} from 'next/headers'
+import {after} from 'next/server'
 import {getDb} from '@/db'
 import {enquiries} from '@/db/schema'
+import {sendEnquiryEmail} from './enquiryEmail'
 
 export type EnquiryState = {status: 'idle' | 'success' | 'error'; message?: string}
 
@@ -12,7 +14,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 const sha = (s: string) => createHash('sha256').update(s).digest('hex')
 const str = (fd: FormData, k: string, max: number) => String(fd.get(k) ?? '').trim().slice(0, max)
 
-/** Booking form (replaces JetFormBuilder form 3880). Stores to Neon `public.enquiries`; email is deferred (owner decision). */
+/** Booking form (replaces JetFormBuilder form 3880). Stores to Neon `public.enquiries`, then emails Doug. */
 export async function submitEnquiry(_prev: EnquiryState, fd: FormData): Promise<EnquiryState> {
   if (str(fd, 'website', 200)) return {status: 'success'} // honeypot: pretend success
   const name = str(fd, 'name', 200)
@@ -55,10 +57,13 @@ export async function submitEnquiry(_prev: EnquiryState, fd: FormData): Promise<
   }
   const day = new Date().toISOString().slice(0, 10)
   try {
-    await db
+    const saved = await db
       .insert(enquiries)
       .values({name, email, phone, serviceType, serviceOption, message, sourcePath: '/contact-and-booking/', dedupeKey: sha(`${email}|${message ?? ''}|${day}`), ipHash})
       .onConflictDoNothing({target: enquiries.dedupeKey})
+      .returning({key: enquiries.dedupeKey})
+    // a repeated identical enquiry is not emailed twice; the visitor does not wait for the email
+    if (saved.length) after(() => sendEnquiryEmail({name, email, phone, serviceType, serviceOption, message}))
   } catch {
     return {status: 'error', message: 'Something went wrong. Please try again.'}
   }
